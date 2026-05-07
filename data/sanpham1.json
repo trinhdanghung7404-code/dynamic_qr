@@ -1,0 +1,13 @@
+{
+  "id": "sanpham1",
+  "name": "Bình gốm cổ Bát Tràng",
+  "description": "Bình gốm thủ công cao cấp từ làng nghề Bát Tràng, men lam truyền thống, họa tiết rồng phượng cổ điển.",
+  "recommendation": "Phù hợp trưng bày phòng khách sang trọng hoặc làm quà biếu đặc biệt.",
+  "status": "Available",
+  "price": "2,500,000₫",
+  "category": "Gốm sứ",
+  "origin": "Bát Tràng, Hà Nội",
+  "updated_at": "2026-05-07",
+  "images_folder": "images/sanpham1",
+  "video_folder": "videos/sanpham1"
+}

@@ -8,7 +8,9 @@
     "price": "2,500,000₫",
     "category": "Gốm sứ",
     "origin": "Bát Tràng, Hà Nội",
-    "updated_at": "2026-05-07"
+    "updated_at": "2026-05-07",
+    "video": "videos/sp001-demo.mp4",
+    "video_poster": "images/sp001.jpg"
   },
   "SP002": {
     "name": "Tranh sơn mài Phong Cảnh",

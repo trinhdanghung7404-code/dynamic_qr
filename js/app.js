@@ -1,16 +1,12 @@
 /**
- * app.js - Main Application Entry Point
- * Orchestrates data loading, rendering, and user interactions
+ * app.js - Auto-load products, carousel, video support
  */
 
 import {
   getQueryParam,
-  fetchProductData,
-  findProduct,
   copyToClipboard,
   showToast,
-  getProductURL,
-  debounce
+  getProductURL
 } from './utils.js';
 
 import {
@@ -18,47 +14,66 @@ import {
   renderProduct,
   renderNotFound,
   renderLanding,
-  renderQRModal,
-  lazyLoadImage
+  renderQRModal
 } from './renderer.js';
 
-// ---------- DOM References ----------
 const contentEl = document.getElementById('content');
 const searchInput = document.getElementById('search-input');
 const searchBtn = document.getElementById('search-btn');
-const themeToggle = document.getElementById('theme-toggle');
 
-// ---------- State ----------
-let productsData = null;
+let productsIndex = null;
 let currentProduct = null;
+let currentImages = [];
 
-// ---------- Theme Management ----------
-function initTheme() {
-  const saved = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = saved || (prefersDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
-  updateThemeIcon(theme);
-}
-
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next);
-  updateThemeIcon(next);
-}
-
-function updateThemeIcon(theme) {
-  if (themeToggle) {
-    themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-    themeToggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`);
+async function loadProductIndex() {
+  try {
+    const res = await fetch('data/index.json');
+    return res.ok ? res.json() : { products: [] };
+  } catch (err) {
+    console.error('Error:', err);
+    return { products: [] };
   }
 }
 
-// ---------- Search ----------
+async function loadProduct(productId) {
+  try {
+    const res = await fetch(`data/${productId}.json`);
+    const product = await res.json();
+    product.id = productId;
+    return product;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function loadProductImages(productId) {
+  try {
+    const res = await fetch(`data/${productId}-images.json`);
+    if (res.ok) {
+      const manifest = await res.json();
+      return manifest.images || [];
+    }
+  } catch (err) {
+    // No manifest, try product JSON
+  }
+  return [];
+}
+
+async function loadProductVideo(productId) {
+  try {
+    const res = await fetch(`data/${productId}-video.json`);
+    if (res.ok) {
+      const manifest = await res.json();
+      return manifest.video || null;
+    }
+  } catch (err) {
+    // No manifest
+  }
+  return null;
+}
+
 function handleSearch() {
-  const value = (searchInput?.value || '').trim().toUpperCase();
+  const value = (searchInput?.value || '').trim().toLowerCase();
   if (!value) {
     showToast('Vui lòng nhập mã sản phẩm');
     return;
@@ -66,122 +81,111 @@ function handleSearch() {
   window.location.href = `?id=${encodeURIComponent(value)}`;
 }
 
-// ---------- Copy Link ----------
-function handleCopyLink() {
+async function handleShareQR() {
   if (!currentProduct) return;
   const url = getProductURL(currentProduct.id);
   copyToClipboard(url).then(ok => {
-    showToast(ok ? '✅ Đã copy link!' : '❌ Không thể copy');
+    showToast(ok ? '✅ Đã sao chép liên kết!' : '❌ Không thể sao chép');
   });
-}
 
-// ---------- QR Code ----------
-async function handleShowQR() {
-  if (!currentProduct) return;
-
-  const url = getProductURL(currentProduct.id);
-
-  // Remove existing modal
   document.getElementById('qr-modal')?.remove();
-
-  // Insert modal HTML
-  document.body.insertAdjacentHTML('beforeend',
-    renderQRModal(currentProduct.name, currentProduct.id)
-  );
+  document.body.insertAdjacentHTML('beforeend', renderQRModal(currentProduct.name, currentProduct.id));
 
   const modal = document.getElementById('qr-modal');
+  if (modal) {
+    modal.classList.add('modal-overlay--visible');
+  }
   const container = document.getElementById('qr-canvas-container');
 
-  // Generate QR using qrcode-generator library (loaded via CDN, lightweight ~10KB)
   if (typeof qrcode !== 'undefined') {
     const qr = qrcode(0, 'M');
     qr.addData(url);
     qr.make();
-    container.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 0 });
-  } else {
-    // Fallback: use free QR API
-    const img = document.createElement('img');
-    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
-    img.alt = `QR Code for ${currentProduct.id}`;
-    img.width = 200;
-    img.height = 200;
-    container.appendChild(img);
+    container.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 16 });
   }
 
-  // Show modal with animation
-  requestAnimationFrame(() => modal.classList.add('modal-overlay--visible'));
-
-  // Close handlers
-  document.getElementById('btn-close-modal').addEventListener('click', () => {
-    modal.classList.remove('modal-overlay--visible');
-    setTimeout(() => modal.remove(), 300);
-  });
-
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) {
-      modal.classList.remove('modal-overlay--visible');
-      setTimeout(() => modal.remove(), 300);
+  document.getElementById('btn-download-qr')?.addEventListener('click', () => {
+    const svg = container.querySelector('svg');
+    if (svg) {
+      const link = document.createElement('a');
+      link.href = 'data:image/svg+xml;base64,' + btoa(new XMLSerializer().serializeToString(svg));
+      link.download = `Ma_Luu_Tru_${currentProduct.id}.svg`;
+      link.click();
+      showToast('📥 Đã tải xuống mã QR');
     }
   });
 
-  // Download QR handler
-  document.getElementById('btn-download-qr').addEventListener('click', () => {
-    downloadQR(container, currentProduct.id);
+  document.getElementById('btn-close-modal')?.addEventListener('click', () => {
+    modal.remove();
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.remove();
   });
 }
 
-/**
- * Download QR code as PNG
- */
-function downloadQR(container, productId) {
-  const svg = container.querySelector('svg');
-  const img = container.querySelector('img');
+function setupCarousel() {
+  let currentIndex = 0;
+  const totalImages = currentImages.length;
+  if (totalImages <= 1) return;
 
-  if (svg) {
-    // Convert SVG to PNG via canvas
-    const svgData = new XMLSerializer().serializeToString(svg);
-    const canvas = document.createElement('canvas');
-    canvas.width = 400;
-    canvas.height = 400;
-    const ctx = canvas.getContext('2d');
-    const imgEl = new Image();
-    imgEl.onload = () => {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 400, 400);
-      ctx.drawImage(imgEl, 0, 0, 400, 400);
-      triggerDownload(canvas.toDataURL('image/png'), `QR_${productId}.png`);
-    };
-    imgEl.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
-  } else if (img) {
-    // Direct download for API-generated image
-    triggerDownload(img.src, `QR_${productId}.png`);
+  const prevBtn = document.getElementById('carousel-prev');
+  const nextBtn = document.getElementById('carousel-next');
+  const image = document.querySelector('.product-card__image');
+  const counter = document.getElementById('image-counter');
+
+  const updateCarousel = () => {
+    if (image) {
+      image.src = currentImages[currentIndex];
+      image.classList.add('loaded');
+    }
+    if (counter) counter.textContent = `${currentIndex + 1}/${totalImages}`;
+  };
+
+  prevBtn?.addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + totalImages) % totalImages;
+    updateCarousel();
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % totalImages;
+    updateCarousel();
+  });
+}
+
+async function displayProduct(productId) {
+  contentEl.innerHTML = renderSkeleton();
+  const product = await loadProduct(productId);
+  if (!product) {
+    contentEl.innerHTML = renderNotFound(productId);
+    return;
   }
-  showToast('⬇ Đang tải QR...');
+
+  currentProduct = product;
+  currentImages = await loadProductImages(productId);
+  if (currentImages.length === 0 && product.images_folder) {
+    currentImages = [`${product.images_folder}/01.jpg`];
+  }
+  product.images = currentImages;
+
+  const video = await loadProductVideo(productId);
+  if (video) {
+    product.video = video;
+    product.video_poster = currentImages[0] || '';
+  }
+
+  contentEl.innerHTML = renderProduct(product);
+  setupCarousel();
+  document.getElementById('btn-share-qr')?.addEventListener('click', handleShareQR);
 }
 
-function triggerDownload(href, filename) {
-  const a = document.createElement('a');
-  a.href = href;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-
-// ---------- Event Binding ----------
 function bindGlobalEvents() {
-  // Theme toggle
-  themeToggle?.addEventListener('click', toggleTheme);
-
-  // Search
   searchBtn?.addEventListener('click', handleSearch);
   searchInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') handleSearch();
   });
 
-  // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
-    // Escape closes modal
     if (e.key === 'Escape') {
       const modal = document.getElementById('qr-modal');
       if (modal) {
@@ -189,7 +193,6 @@ function bindGlobalEvents() {
         setTimeout(() => modal.remove(), 300);
       }
     }
-    // "/" focuses search
     if (e.key === '/' && document.activeElement !== searchInput) {
       e.preventDefault();
       searchInput?.focus();
@@ -197,82 +200,34 @@ function bindGlobalEvents() {
   });
 }
 
-function bindProductEvents() {
-  document.getElementById('btn-copy-link')?.addEventListener('click', handleCopyLink);
-  document.getElementById('btn-show-qr')?.addEventListener('click', handleShowQR);
-
-  // Lazy load hero image
-  const img = document.querySelector('.product-card__image[data-src]');
-  if (img) lazyLoadImage(img);
+async function displayLanding(productIds) {
+  const tags = productIds.map(id => `<a href="?id=${id}" class="landing-state__tag">${id}</a>`).join('');
+  const html = `
+    <div class="landing-state">
+      <span class="landing-state__icon">🏺</span>
+      <h2 class="landing-state__title">Hệ Thống Lưu Trữ Hiện Vật Gốm</h2>
+      <p class="landing-state__message">Tra cứu sản phẩm bằng mã trong thanh tìm kiếm phía trên.</p>
+      ${productIds.length ? `<p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Sản Phẩm Có Sẵn:</p><div class="landing-state__examples">${tags}</div>` : ''}
+    </div>
+  `;
+  contentEl.innerHTML = html;
 }
 
-// ---------- Main ----------
 async function init() {
-  initTheme();
   bindGlobalEvents();
-
   const productId = getQueryParam('id');
+  productsIndex = await loadProductIndex();
+  const products = productsIndex.products || [];
 
-  // If no ID, show skeleton briefly then landing
   if (!productId) {
-    contentEl.innerHTML = renderSkeleton();
-    try {
-      productsData = await fetchProductData();
-      const ids = Object.keys(productsData);
-      // Small delay for smooth skeleton → landing transition
-      setTimeout(() => {
-        contentEl.innerHTML = renderLanding(ids);
-      }, 400);
-    } catch {
-      contentEl.innerHTML = renderLanding([]);
-    }
-    return;
-  }
-
-  // Pre-fill search input
-  if (searchInput) searchInput.value = productId;
-
-  // Show skeleton loading
-  contentEl.innerHTML = renderSkeleton();
-
-  try {
-    // Fetch data
-    productsData = await fetchProductData();
-
-    // Find product
-    currentProduct = findProduct(productsData, productId);
-
-    // Simulate minimum loading time for smooth UX
-    await new Promise(resolve => setTimeout(resolve, 400));
-
-    if (currentProduct) {
-      // Update page title
-      document.title = `${currentProduct.name} | QR Product Viewer`;
-
-      // Update meta description
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.content = currentProduct.description;
-
-      // Render product
-      contentEl.innerHTML = renderProduct(currentProduct);
-      bindProductEvents();
-    } else {
-      contentEl.innerHTML = renderNotFound(productId);
-    }
-  } catch (error) {
-    console.error('[init]', error);
-    contentEl.innerHTML = `
-      <div class="error-state">
-        <span class="error-state__icon">⚠️</span>
-        <h2 class="error-state__title">Lỗi tải dữ liệu</h2>
-        <p class="error-state__message">${error.message}</p>
-        <button class="btn btn--primary" onclick="location.reload()" style="display:inline-flex;max-width:200px">
-          🔄 Thử lại
-        </button>
-      </div>
-    `;
+    displayLanding(products);
+  } else {
+    displayProduct(productId.toLowerCase());
   }
 }
 
-// ---------- Bootstrap ----------
-document.addEventListener('DOMContentLoaded', init);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

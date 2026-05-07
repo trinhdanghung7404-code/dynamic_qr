@@ -3,60 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Xem thông tin sản phẩm qua mã QR - Dynamic QR Product Viewer" />
-  <meta name="theme-color" content="#6c5ce7" />
+  <meta name="description" content="Hệ Thống Lưu Trữ Hiện Vật Gốm Thủ Công Mỹ Nghệ - Tra Cứu Thông Tin Tác Phẩm & Hồ Sơ Hiện Vật" />
+  <meta name="theme-color" content="#C19A5C" />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph -->
-  <meta property="og:title" content="QR Product Viewer" />
-  <meta property="og:description" content="Xem chi tiết sản phẩm thủ công mỹ nghệ qua mã QR" />
+  <meta property="og:title" content="Hệ Thống Lưu Trữ Hiện Vật Gốm" />
+  <meta property="og:description" content="Tra cứu thông tin chi tiết về các tác phẩm gốm thủ công mỹ nghệ, hồ sơ hiện vật & tư liệu trưng bày" />
   <meta property="og:type" content="website" />
 
-  <title>QR Product Viewer</title>
+  <title>Hệ Thống Lưu Trữ Hiện Vật Gốm</title>
 
-  <!-- Favicon (inline SVG) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>" />
+  <!-- Favicon (Gốm Nghệ Thuật) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏺</text></svg>" />
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="css/style.css" />
 
-  <!-- QR Code generator library (~10KB gzipped) -->
+  <!-- QR Code generator library -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body>
   <div class="app">
-    <!-- Header -->
+    <!-- Header (Tiêu Đề Hệ Thống) -->
     <header class="header" role="banner">
       <a href="./" class="header__logo" id="logo">
-        <div class="header__icon">📦</div>
-        <span class="header__title">QR Viewer</span>
+        <div class="header__icon">🏺</div>
+        <span class="header__title">Lưu Trữ Hiện Vật</span>
       </a>
-      <div class="header__actions">
-        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">🌙</button>
-      </div>
     </header>
 
-    <!-- Search -->
+    <!-- Search Bar (Thanh Tra Cứu) -->
     <div class="search-bar" role="search">
-      <span class="search-bar__icon">🔍</span>
       <input
         type="text"
         class="search-bar__input"
         id="search-input"
-        placeholder="Nhập mã sản phẩm (VD: SP001)"
+        placeholder="Nhập mã lưu trữ..."
         autocomplete="off"
-        aria-label="Search product by QR ID"
+        aria-label="Tra cứu hiện vật bằng mã lưu trữ"
       />
-      <button class="search-bar__btn" id="search-btn">Tìm</button>
+      <button class="search-bar__btn" id="search-btn">Tra Cứu</button>
     </div>
 
-    <!-- Dynamic Content Area -->
+    <!-- Dynamic Content Area (Khu Vực Nội Dung Động) -->
     <main id="content" role="main"></main>
 
-    <!-- Footer -->
+    <!-- Footer (Bản Quyền & Hỗ Trợ) -->
     <footer class="footer">
-      <p>Dynamic QR Product Viewer &copy; 2026</p>
-      <p style="margin-top:4px">Nhấn <kbd style="padding:2px 6px;background:var(--border);border-radius:4px;font-size:11px">/</kbd> để tìm kiếm nhanh</p>
+      <p>Hệ Thống Lưu Trữ Hiện Vật Gốm &copy; 2026</p>
+      <p style="margin-top:8px">Nhấn <kbd style="padding:2px 6px;background:var(--border-color);border-radius:2px;font-size:11px">/</kbd> để tra cứu nhanh</p>
     </footer>
   </div>
 
