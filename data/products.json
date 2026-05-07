@@ -1,0 +1,57 @@
+{
+  "SP001": {
+    "name": "Bình gốm cổ Bát Tràng",
+    "image": "images/sp001.jpg",
+    "description": "Bình gốm thủ công cao cấp từ làng nghề Bát Tràng, men lam truyền thống, họa tiết rồng phượng cổ điển.",
+    "recommendation": "Phù hợp trưng bày phòng khách sang trọng hoặc làm quà biếu đặc biệt.",
+    "status": "Available",
+    "price": "2,500,000₫",
+    "category": "Gốm sứ",
+    "origin": "Bát Tràng, Hà Nội",
+    "updated_at": "2026-05-07"
+  },
+  "SP002": {
+    "name": "Tranh sơn mài Phong Cảnh",
+    "image": "images/sp002.jpg",
+    "description": "Tranh sơn mài thủ công mỹ nghệ, phong cảnh làng quê Việt Nam. Kỹ thuật sơn mài 12 lớp, phủ vàng và bạc lá.",
+    "recommendation": "Tuyệt vời cho phòng làm việc hoặc phòng khách phong cách Á Đông.",
+    "status": "Available",
+    "price": "8,900,000₫",
+    "category": "Tranh nghệ thuật",
+    "origin": "Hà Tây, Hà Nội",
+    "updated_at": "2026-05-05"
+  },
+  "SP003": {
+    "name": "Đèn lồng Hội An",
+    "image": "images/sp003.jpg",
+    "description": "Đèn lồng lụa truyền thống Hội An, khung tre tự nhiên, vải lụa tơ tằm nhuộm màu thủ công.",
+    "recommendation": "Lý tưởng cho không gian sân vườn, quán cà phê hoặc góc thư giãn.",
+    "status": "Limited",
+    "price": "350,000₫",
+    "category": "Đèn trang trí",
+    "origin": "Hội An, Quảng Nam",
+    "updated_at": "2026-05-06"
+  },
+  "SP004": {
+    "name": "Nón lá thêu hoa sen",
+    "image": "images/sp004.jpg",
+    "description": "Nón lá truyền thống Huế, lá non 16 vành, thêu tay hoa sen tinh tế.",
+    "recommendation": "Món quà lưu niệm ý nghĩa hoặc vật trang trí tường phong cách Việt Nam.",
+    "status": "Sold Out",
+    "price": "180,000₫",
+    "category": "Thủ công mỹ nghệ",
+    "origin": "Huế, Thừa Thiên Huế",
+    "updated_at": "2026-04-28"
+  },
+  "SP005": {
+    "name": "Bộ ấm chén gốm Chu Đậu",
+    "image": "images/sp005.jpg",
+    "description": "Bộ ấm chén gốm Chu Đậu cổ điển, 1 ấm + 6 chén. Men ngọc xanh lam, hoa văn dây leo tinh tế.",
+    "recommendation": "Hoàn hảo cho nghi thức trà đạo hoặc tiếp khách trang trọng.",
+    "status": "Available",
+    "price": "1,200,000₫",
+    "category": "Gốm sứ",
+    "origin": "Hải Dương",
+    "updated_at": "2026-05-03"
+  }
+}
